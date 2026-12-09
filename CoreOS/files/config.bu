@@ -1,0 +1,34 @@
+variant: fcos
+version: 1.5.0
+passwd:
+  users:
+    - name: core
+      password_hash: $y$j9T$Wk.eMr.mtJ40bTu1T1E/f1$aKnKAhfgCmY0YBxKaG2Bj6HP1YAToQLrRFBw0rrPeM7
+      
+storage:
+  files:
+    - path: /etc/ssh/sshd_config.d/02-enable-passwords.conf
+      mode: 0644
+      contents:
+        inline: |
+          PasswordAuthentication yes
+          
+systemd:
+  units:
+    - name: install-docker.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Layer Docker via rpm-ostree and reboot
+        Wants=network-online.target
+        After=network-online.target
+        ConditionPathExists=!/var/lib/docker-installed
+
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/bin/rpm-ostree install --assumeyes --idempotent moby-engine docker-cli
+        ExecStart=/usr/bin/touch /var/lib/docker-installed
+        ExecStart=/usr/bin/systemctl --no-block reboot
+
+        [Install]
+        WantedBy=multi-user.target

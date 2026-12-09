@@ -1,0 +1,48 @@
+variant: fcos
+version: 1.5.0
+passwd:
+  users:
+    - name: core
+      password_hash: $y$j9T$Wk.eMr.mtJ40bTu1T1E/f1$aKnKAhfgCmY0YBxKaG2Bj6HP1YAToQLrRFBw0rrPeM7
+      
+storage:
+  files:
+    - path: /etc/ssh/sshd_config.d/02-enable-passwords.conf
+      mode: 0644
+      contents:
+        inline: |
+          PasswordAuthentication yes
+    - path: /etc/hostname
+      mode: 0644
+      contents:
+        inline: fcos-1
+    - path: /etc/telegraf/.keep
+      mode: 0644
+      contents:
+        inline: ""
+    - path: /etc/containers/systemd/telegraf.container
+      mode: 0644
+      contents:
+        inline: |
+            [Unit]
+            Description=Telegraf metrics agent container
+            After=network-online.target
+            Wants=network-online.target
+
+            [Container]
+            Image=docker.io/library/telegraf:latest
+            ContainerName=telegraf
+            Volume=/etc/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro,Z
+            AutoUpdate=registry
+
+            [Service]
+            Restart=always
+            ExecStartPre=/bin/mkdir -p /etc/telegraf
+            ExecStartPre=/usr/bin/curl --fail --silent --show-error --location --retry 5 --retry-delay 2 -o /etc/telegraf/telegraf.conf http://192.168.2.185:8100/coreos
+
+            [Install]
+            WantedBy=multi-user.target
+
+systemd:
+  units:
+

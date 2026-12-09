@@ -1,0 +1,34 @@
+{
+  "ignition": {
+    "version": "3.4.0"
+  },
+  "passwd": {
+    "users": [
+      {
+        "name": "core",
+        "passwordHash": "$y$j9T$Wk.eMr.mtJ40bTu1T1E/f1$aKnKAhfgCmY0YBxKaG2Bj6HP1YAToQLrRFBw0rrPeM7"
+      }
+    ]
+  },
+  "storage": {
+    "files": [
+      {
+        "path": "/etc/ssh/sshd_config.d/02-enable-passwords.conf",
+        "contents": {
+          "compression": "",
+          "source": "data:,PasswordAuthentication%20yes%0A"
+        },
+        "mode": 420
+      }
+    ]
+  },
+  "systemd": {
+    "units": [
+      {
+        "contents": "[Unit]\nDescription=Layer Docker via rpm-ostree and reboot\nWants=network-online.target\nAfter=network-online.target\nConditionPathExists=!/var/lib/docker-installed\n\n[Service]\nType=oneshot\nExecStart=/usr/bin/rpm-ostree install --assumeyes --idempotent moby-engine docker-cli\nExecStart=/usr/bin/touch /var/lib/docker-installed\nExecStart=/usr/bin/systemctl --no-block reboot\n\n[Install]\nWantedBy=multi-user.target",
+        "enabled": true,
+        "name": "install-docker.service"
+      }
+    ]
+  }
+}
