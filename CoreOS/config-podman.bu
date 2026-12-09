@@ -34,6 +34,8 @@ storage:
             ContainerName=telegraf
             Volume=/etc/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro,Z
             AutoUpdate=registry
+            AddCapability=CAP_SETPCAP
+            AddCapability=CAP_NET_RAW
 
             [Service]
             Restart=always
