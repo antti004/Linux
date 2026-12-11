@@ -39,3 +39,16 @@ cd /data
 npm i node-red-contrib-iiot-opcua@3.11.1-4
 podman stop nodered
 podman start nodered
+
+
+
+# NixOs
+## Download coreos latest qemu image
+### enable coreos-installer
+
+- rebuild index
+sudo nix --extra-experimental-features "nix-command flakes" search nixpkgs coreos
+
+
+
+nix --extra-experimental-features "nix-command flakes" shell nixpkgs#coreos-installer

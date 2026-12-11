@@ -1,0 +1,49 @@
+{
+  "ignition": {
+    "version": "3.4.0"
+  },
+  "passwd": {
+    "users": [
+      {
+        "name": "core",
+        "passwordHash": "$y$j9T$Wk.eMr.mtJ40bTu1T1E/f1$aKnKAhfgCmY0YBxKaG2Bj6HP1YAToQLrRFBw0rrPeM7"
+      }
+    ]
+  },
+  "storage": {
+    "files": [
+      {
+        "path": "/etc/ssh/sshd_config.d/02-enable-passwords.conf",
+        "contents": {
+          "compression": "",
+          "source": "data:,PasswordAuthentication%20yes%0A"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/hostname",
+        "contents": {
+          "compression": "",
+          "source": "data:,fcos-1"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/telegraf/.keep",
+        "contents": {
+          "compression": "",
+          "source": "data:,"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/containers/systemd/telegraf.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/3yRzW7bMAyA73oKPcBkNwE6ZAZ08LIceimCJl2BBkHByIxLRBYNil7mtx9cLBk2rD2J0scfgd/uMZHuzTfMQahX4uS3GLEVOFpoMakNnBQooZj6qCg+oZ5ZTo5TpISFgrSo5gmS5neY2S0vPfbmroMWfcPhhFIQl5EOAjKW+ntqFUExq7mW3EOH/kLNd45Dh75EDdeSa1AETsfqIyb86fnaQ7v+z9jpVj0bUw/Kj30Dil6wpawymrppltDDgSLp6Jf1+mWz2q6X9fo/5H61fXmon4zZbVB+UMC9ecCsIOohnmHMZvUTw2Z6WAv68kCp7E4NiXW9/evr/yQOWd6SwyDROncEmo5McZLkXH7ls0MRFutc5ACTS+ucoMpoby+RazDCaOfWsf1gUfZVta/KcvZlXsw+L4p5MVvcVovZzU0ZWJCzMbu7lBVi3L+5x+br6LshKrkho1zU/woAAP//GSMXaV8CAAA="
+        },
+        "mode": 420
+      }
+    ]
+  }
+}

@@ -10,3 +10,6 @@ try {
     }
     Remove-Variable -Name pw, sec, bstr -ErrorAction SilentlyContinue
 }
+
+
+

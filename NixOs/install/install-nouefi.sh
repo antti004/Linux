@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Version 1.7"
+echo "Version 1.10"
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+TEMPLATE_FILE="${SCRIPT_DIR}/configuration.nix.tpl"
 
 # --- Customize before running ---
 DISK="/dev/sda"         # Target drive (e.g., /dev/sda or /dev/nvme0n1)
 SWAP_SIZE="4G"          # Set to "0G" to skip swap partition
 HOSTNAME="nxos-1"
 USERNAME="kasutaja"
-USER_PASSWORD='$6$8c4OTCP4J.orinfL$HVBOJ5LfTvVpwsrw19kn5E6OsLou1UhpBXo0C7SFlnH/th9CfSlsmRGBQ7QBoj69fW.SQX0A3cPQyRAlSYsOL0'
+USER_PASSWORD="$(<hash.txt)"
 TIMEZONE="Europe/Tallinn"
 # --------------------------------
 
@@ -16,6 +19,12 @@ if [ -d /sys/firmware/efi/efivars ]; then
   echo "UEFI mode detected. Use the UEFI script instead." >&2
   exit 1
 fi
+
+if [ ! -r "$TEMPLATE_FILE" ]; then
+  echo "Error: Template file not found or unreadable: ${TEMPLATE_FILE}" >&2
+  exit 1
+fi
+
 ## Disable confirmation
 #read -r -p "This will WIPE ${DISK}. Type 'YES' to continue: " confirm
 #if [ "$confirm" != "YES" ]; then
@@ -85,69 +94,26 @@ mount /dev/disk/by-label/NIXROOT /mnt
 echo "+++ Generate hardware configuration"
 nixos-generate-config --root /mnt
 
-cat > /mnt/etc/nixos/configuration.nix <<EOF
-{ config, pkgs, ... }:
+echo "+++ Render configuration.nix from template"
+export DISK HOSTNAME USERNAME USER_PASSWORD TIMEZONE TEMPLATE_FILE
+RENDER_CMD="envsubst '\${DISK} \${HOSTNAME} \${USERNAME} \${USER_PASSWORD} \${TIMEZONE}' < \"\$TEMPLATE_FILE\" > /mnt/etc/nixos/configuration.nix"
 
-{
-  imports = [ ./hardware-configuration.nix ];
+if command -v envsubst >/dev/null 2>&1; then
+  eval "$RENDER_CMD"
+else
+  echo "envsubst not found; fetching gettext via nix-shell..."
+  nix-shell -p gettext --run "$RENDER_CMD"
+fi
 
-  boot.loader.grub.enable = true;
-  boot.loader.grub.device = "${DISK}";
-
-  networking.hostName = "${HOSTNAME}";
-  networking.networkmanager.enable = true;
-
-  time.timeZone = "${TIMEZONE}";
-
-  users.users.${USERNAME} = {
-    isNormalUser = true;
-    extraGroups = [ "wheel" "libvirtd" ];
-    hashedPassword = "${USER_PASSWORD}";
-  };
-
-  environment.systemPackages = with pkgs; [
-    git
-    nano
-    tmux
-    podman-compose
-  ];
-
-  services.openssh.enable = true;
-  services.openssh.settings.PasswordAuthentication = true;
-
-  virtualisation.containers.enable = true;
-  virtualisation.podman = {
-    enable = true;
-    # Create a docker alias for podman (drop-in CLI replacement)
-    dockerCompat = true;
-    # Required for containers under podman-compose to talk to each other
-    defaultNetwork.settings.dns_enabled = true;
-    autoPrune = {
-      enable = true;
-      flags = [ "--all" ];
-    };
-  };
-
-  virtualisation.libvirtd = {
-    enable = true;
-    qemu.vhostUserPackages = with pkgs; [ virtiofsd ];
-  };
-  programs.virt-manager.enable = true;
-  networking.firewall.trustedInterfaces = [ "virbr0" ];
-
-  system.stateVersion = "26.11";
-}
-EOF
 
 echo "+++ Validate configuration.nix syntax"
 nix-instantiate --parse /mnt/etc/nixos/configuration.nix >/dev/null
 
-echo "+++ Run nixos-install dry-run evaluation"
-nixos-install --root /mnt --dry-run
+echo "+++ Dry-run evaluation and build plan"
+nix-build '<nixpkgs/nixos>' -A system -I nixos-config=/mnt/etc/nixos/configuration.nix --no-out-link --dry-run
+
 echo "+++ Run nixos-install"
 nixos-install --no-root-passwd
-
-#nixos-enter --root /mnt -c "passwd ${USERNAME}"
 
 echo "Install complete. Remove USB/ISO media and rebooting..."
 reboot
