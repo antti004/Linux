@@ -1,8 +1,8 @@
 
 
-$localFile = if ($args.Count -eq 1) { $args[0] } else { "./minimal-3.sh" }
-$remoteHost = "192.168.2.144"
-$user = "root"
+$localFile = if ($args.Count -eq 1) { $args[0] } else { "./configuration.nix" }
+$remoteHost = "192.168.2.102"
+$user = "nixos"
 $remotePath = "~/"
 
 Write-Host "Copying $localFile to $user@$($remoteHost):$remotePath"

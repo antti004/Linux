@@ -29,3 +29,13 @@ sudo systemctl reset-failed telegraf.service
 sudo systemctl start telegraf.service
 ### Logid
 sudo journalctl -u telegraf.service -f
+
+
+## Node-Red
+podman run -d -p 1880:1880 --name nodered --restart always docker.io/nodered/node-red:latest
+### Update packages in container
+podman exec -it nodered /bin/bash
+cd /data
+npm i node-red-contrib-iiot-opcua@3.11.1-4
+podman stop nodered
+podman start nodered

@@ -3,7 +3,7 @@ set -euo pipefail
 
 DISK="/dev/sda"
 USERNAME="nixos"
-HOSTNAME="hyperv-nixos-gen1"
+HOSTNAME="nxos-1"
 
 # 1. Partition disk using MBR (msdos) and a single bootable ext4 partition
 parted -s "$DISK" mklabel msdos
@@ -41,6 +41,7 @@ cat <<EOF > /mnt/etc/nixos/configuration.nix
     vim
     git
     curl
+    nano
   ];
 
   system.stateVersion = "25.05";
