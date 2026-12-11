@@ -1,0 +1,20 @@
+services:
+  nodered-1:
+    image: nodered/node-red:latest
+    restart: unless-stopped
+    user: "0:0"
+    environment:
+      - TZ-Europe/Tallinn
+      - "NODERED_WEB_PORT=1880"
+    ports:
+      - 1880:1880
+    networks:
+      - intranet
+    volumes:
+      - nodered-1:/data
+
+valumes:
+  nodered-1:
+
+networks:
+  intranet:

@@ -7,3 +7,6 @@ $remotePath = "~/"
 
 Write-Host "Copying $localFile to $user@$($remoteHost):$remotePath"
 scp $localFile $user@$($remoteHost):$remotePath
+
+$remoteFile = [System.IO.Path]::GetFileName($localFile)
+ssh "$user@$remoteHost" "sudo sh $remotePath$remoteFile"

@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Version 1.3"
+echo "Version 1.7"
 
 # --- Customize before running ---
 DISK="/dev/sda"         # Target drive (e.g., /dev/sda or /dev/nvme0n1)
 SWAP_SIZE="4G"          # Set to "0G" to skip swap partition
 HOSTNAME="nxos-1"
-USERNAME="admin"
+USERNAME="kasutaja"
+USER_PASSWORD='$6$8c4OTCP4J.orinfL$HVBOJ5LfTvVpwsrw19kn5E6OsLou1UhpBXo0C7SFlnH/th9CfSlsmRGBQ7QBoj69fW.SQX0A3cPQyRAlSYsOL0'
 TIMEZONE="Europe/Tallinn"
 # --------------------------------
 
@@ -15,12 +16,12 @@ if [ -d /sys/firmware/efi/efivars ]; then
   echo "UEFI mode detected. Use the UEFI script instead." >&2
   exit 1
 fi
-
-read -r -p "This will WIPE ${DISK}. Type 'YES' to continue: " confirm
-if [ "$confirm" != "YES" ]; then
-  echo "Aborted."
-  exit 1
-fi
+## Disable confirmation
+#read -r -p "This will WIPE ${DISK}. Type 'YES' to continue: " confirm
+#if [ "$confirm" != "YES" ]; then
+#  echo "Aborted."
+#  exit 1
+#fi
 
 if mountpoint -q /mnt; then
   umount -R /mnt
@@ -101,6 +102,7 @@ cat > /mnt/etc/nixos/configuration.nix <<EOF
   users.users.${USERNAME} = {
     isNormalUser = true;
     extraGroups = [ "wheel" "libvirtd" ];
+    hashedPassword = "${USER_PASSWORD}";
   };
 
   environment.systemPackages = with pkgs; [
@@ -137,6 +139,12 @@ cat > /mnt/etc/nixos/configuration.nix <<EOF
 }
 EOF
 
+echo "+++ Validate configuration.nix syntax"
+nix-instantiate --parse /mnt/etc/nixos/configuration.nix >/dev/null
+
+echo "+++ Run nixos-install dry-run evaluation"
+nixos-install --root /mnt --dry-run
+echo "+++ Run nixos-install"
 nixos-install --no-root-passwd
 
 #nixos-enter --root /mnt -c "passwd ${USERNAME}"
